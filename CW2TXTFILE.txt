@@ -1,0 +1,97 @@
+CREATE TABLE User (
+    UserID VARCHAR(11) PRIMARY KEY,
+    Name VARCHAR(255) NOT NULL,
+    Email VARCHAR(255) NOT NULL UNIQUE,
+    TopicPreference VARCHAR(255),
+    LevelPreference INT CHECK (LevelPreference BETWEEN 1 AND 10)
+);
+
+CREATE TABLE Category (
+    CategoryID VARCHAR(8) PRIMARY KEY,
+    Name VARCHAR(255) NOT NULL,
+    Description TEXT
+);
+
+CREATE TABLE Provider (
+    ProviderID VARCHAR(8) PRIMARY KEY,
+    Name VARCHAR(255) NOT NULL,
+    Campus VARCHAR(255),
+    Organisation VARCHAR(255)
+);
+
+CREATE TABLE Instructor (
+    InstructorID VARCHAR(8) PRIMARY KEY,
+    Name VARCHAR(255) NOT NULL,
+    Bio TEXT,
+    Experience TEXT
+);
+
+CREATE TABLE Course (
+    CourseID VARCHAR(6) PRIMARY KEY,
+    Title VARCHAR(255) NOT NULL,
+    Duration INT, 
+    Level INT CHECK (Level BETWEEN 1 AND 10),
+    Price DECIMAL(10,2) CHECK (Price <= 127000),
+    AverageRating DECIMAL(2,1) CHECK (AverageRating BETWEEN 1 AND 5)
+);
+
+CREATE TABLE Review (
+    ReviewID VARCHAR(8) PRIMARY KEY,
+    Rating DECIMAL(2,1) NOT NULL CHECK (Rating BETWEEN 1 AND 5),
+    Feedback TEXT,
+    CompletionStatus BOOLEAN
+);
+
+CREATE TABLE Enrolment (
+    UserID VARCHAR(11) NOT NULL,
+    CourseID VARCHAR(6) NOT NULL,
+    CompletionStatus BOOLEAN,
+    
+    PRIMARY KEY (UserID, CourseID),
+    FOREIGN KEY (UserID) REFERENCES User(UserID),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+);
+
+CREATE TABLE Described_By (
+    CourseID VARCHAR(6) NOT NULL,
+    CategoryID VARCHAR(8) NOT NULL,
+    
+    PRIMARY KEY (CourseID, CategoryID),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID),
+    FOREIGN KEY (CategoryID) REFERENCES Category(CategoryID)
+);
+
+CREATE TABLE Provides (
+    ProviderID VARCHAR(8) NOT NULL,
+    CourseID VARCHAR(6) NOT NULL,
+    PRIMARY KEY (ProviderID, CourseID),
+    FOREIGN KEY (ProviderID) REFERENCES Provider(ProviderID),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+);
+
+CREATE TABLE Teaches (
+    InstructorID VARCHAR(8) NOT NULL,
+    CourseID VARCHAR(6) NOT NULL,
+    
+    PRIMARY KEY (InstructorID, CourseID),
+    FOREIGN KEY (InstructorID) REFERENCES Instructor(InstructorID),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+);
+
+CREATE TABLE Written_About (
+    ReviewID VARCHAR(8) NOT NULL,
+    CourseID VARCHAR(6) NOT NULL,
+    
+    PRIMARY KEY (ReviewID, CourseID),
+    FOREIGN KEY (ReviewID) REFERENCES Review(ReviewID),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+);
+
+CREATE TABLE Written_By (
+    ReviewID VARCHAR(8) NOT NULL,
+    UserID VARCHAR(11) NOT NULL,
+    
+    PRIMARY KEY (ReviewID, UserID),
+    FOREIGN KEY (ReviewID) REFERENCES Review(ReviewID),
+    FOREIGN KEY (UserID) REFERENCES User(UserID)
+);
